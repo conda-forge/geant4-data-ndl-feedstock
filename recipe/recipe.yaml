@@ -1,0 +1,41 @@
+schema_version: 1
+
+context:
+  dataset_name: NDL
+  version: "4.7.1"
+  env_var: G4NEUTRONHPDATA
+  name: geant4-data-${{ dataset_name | lower }}
+  install_dir: share/Geant4/data/${{ dataset_name }}${{ version }}
+
+package:
+  name: ${{ name }}
+  version: ${{ version }}
+
+source:
+  url: https://geant4-data.web.cern.ch/geant4-data/datasets/G4${{ dataset_name }}.${{ version }}.tar.gz
+  sha256: d3acae48622118d2579de24a54d533fb2416bf0da9dd288f1724df1485a46c7c
+  target_directory: dataset
+
+build:
+  number: 2
+  noarch: generic
+  script:
+    - mkdir -p ${PREFIX}/${{ install_dir }}
+    - cp -r dataset/* ${PREFIX}/${{ install_dir }}
+    - ${RECIPE_DIR}/create_activation_scripts.sh ${{ name }} ${{ env_var }} ${{ install_dir }}
+
+tests:
+  - script:
+      - test "$(printenv ${{ env_var }})" = "${CONDA_PREFIX}/${{ install_dir }}"
+      - test -d "${CONDA_PREFIX}/${{ install_dir }}"
+
+about:
+  homepage: https://geant4.web.cern.ch/
+  summary: "GEANT4 neutron data files with thermal cross-sections"
+  license: LicenseRef-Geant4
+  license_file: CREDIT
+
+extra:
+  recipe-maintainers:
+    - chrisburr
+    - tkittel
